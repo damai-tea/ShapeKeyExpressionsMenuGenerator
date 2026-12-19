@@ -2,7 +2,7 @@
 //  ShapeKeyExpressionsConflictWindow.cs
 //  菜单 / 参数生成器的「已有同类资产」高危确认弹窗：
 //    · 自绘全屏模态窗（沿用形态键开关动画生成器的警告弹窗脚本）
-//    · FOT-MatissePro 主字体 / 思源宋体补字 / 16:9 全屏自适应
+//    · 思源宋体两套字重（标题 Heavy / 正文 Regular）/ 16:9 全屏自适应
 //    · 红黑警戒条仅在窗口内滚动 / 三步解锁（勾选 → 手打关键字 → 长按确认）
 //    · 新增「解决方式」下拉菜单：删除 / 融合 / 重命名（菜单与参数共用同一个选择）
 // ============================================================================
@@ -63,8 +63,8 @@ public class ExprConflictConfirmWindow : EditorWindow
     private static GUIStyle _panelRed, _panelAmber, _panelDark;
     private static GUIStyle _bannerCore, _bannerGlow;
     private static Font _bannerFont;
-    private static Font _uiFont;
-    private static bool _uiFontIsHeavy;
+    private static Font _displayFont;
+    private static Font _bodyFont;
     private static bool _bannerFontIsHeavy;
     private static Texture2D _vignette, _hazard;
 
@@ -594,7 +594,7 @@ public class ExprConflictConfirmWindow : EditorWindow
         {
             font = font,
             fontSize = 120,
-            // Matisse Pro EB 本身就是特粗，再叠 Bold 会糊成一团
+            // 思源 Heavy 本身就是特粗，再叠 Bold 会糊成一团
             fontStyle = heavy ? FontStyle.Normal : FontStyle.Bold,
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Overflow,
@@ -628,20 +628,22 @@ public class ExprConflictConfirmWindow : EditorWindow
         try
         {
             // 上次解析出来的是坏结果（比如字体刚导入还没加载完）就不要一直用下去
-            if (_uiFont != null && !LooksUsable(_uiFont)) _uiFont = null;
+            if (_displayFont != null && !LooksUsable(_displayFont)) _displayFont = null;
+            if (_bodyFont != null && !LooksUsable(_bodyFont)) _bodyFont = null;
 
-            var ui = ResolveUiFont();
+            var display = ResolveDisplayFont();
+            var body = ResolveBodyFont();
 
             const string bannerText = "非常事態";
-            bool bannerOk = CoversAll(ui, bannerText);
+            bool bannerOk = CoversAll(display, bannerText);
 
             const string probe = "动确认层时删这关键险";
             int miss = 0;
-            foreach (char c in probe) if (!SafeHasChar(ui, c)) miss++;
+            foreach (char c in probe) if (!SafeHasChar(body, c)) miss++;
 
-            Debug.Log($"[菜单与参数同步] 统一字体：{(ui != null ? ui.name : "null")} / 覆盖「{bannerText}」={bannerOk} / 常用简中缺失 {miss}/{probe.Length}");
-            if (ui == null || ui.name.IndexOf("Matisse", StringComparison.OrdinalIgnoreCase) < 0)
-                Debug.LogWarning("[菜单与参数同步] 未使用内置字集或工程内的 Matisse 字体（已回退系统字体）。若工程字体不是 Dynamic 导入，请手动在 Inspector 将 Character 设为 Dynamic；本工具不会自动修改导入设置。");
+            Debug.Log($"[菜单与参数同步] 字体：标题={(display != null ? display.name : "null")}（覆盖「{bannerText}」={bannerOk}）/ 正文={(body != null ? body.name : "null")} / 常用简中缺失 {miss}/{probe.Length}");
+            if (display == null || body == null)
+                Debug.LogWarning("[菜单与参数同步] 未使用内置思源宋体字集（已回退系统字体）。若工程字体不是 Dynamic 导入，请手动在 Inspector 将 Character 设为 Dynamic；本工具不会自动修改导入设置。");
         }
         catch (Exception ex) { Debug.LogWarning("[菜单与参数同步] 字体准备失败：" + ex.Message); }
     }
@@ -703,15 +705,16 @@ public class ExprConflictConfirmWindow : EditorWindow
         return null;
     }
 
-    // 内置字集：Matisse 主字体 + 思源宋体 Heavy 补简体缺字，融合并子集化后打包进插件。
-    // 按 GUID 直接加载，不依赖工程内字体 / 系统字体，防止字体丢失，同时大幅减小体积。
-    private const string BundledFontGuid = "adeb39fa57e7451fa6051b087eadc4ca";
+    // 内置字集：思源宋体两套字重（标题 / 横幅 / 按钮用 Heavy，正文用 Regular），
+    // 分别子集化后打包进插件。按 GUID 直接加载，不依赖工程 / 系统字体，防止丢失并减小体积。
+    private const string BundledHeavyFontGuid = "0417de34f7e74233be6bec4517f3868c";
+    private const string BundledRegularFontGuid = "5fa8ea2ea84a4a1483d9911560f44874";
 
-    private static Font FindBundledFont()
+    private static Font FindBundledFont(string guid)
     {
         try
         {
-            string path = AssetDatabase.GUIDToAssetPath(BundledFontGuid);
+            string path = AssetDatabase.GUIDToAssetPath(guid);
             if (string.IsNullOrEmpty(path)) return null;
             return AssetDatabase.LoadAssetAtPath<Font>(path);
         }
@@ -722,72 +725,88 @@ public class ExprConflictConfirmWindow : EditorWindow
         }
     }
 
-    // ══ 统一字体：优先内置字集（打包进插件），找不到才退工程内 / 系统字体 ══════
-    // FOT-MatissePro-EB-SC —— Matisse 特粗为主，缺的简体字用思源宋体 Heavy 补齐，
-    // 连「非常事態」的繁体「態」都有，正文、标题、按钮、横幅共用这一张。
-    private static Font ResolveUiFont()
+    // ══ 标题 / 横幅 / 按钮：思源宋体 Heavy（特粗）══════
+    private static Font ResolveDisplayFont()
     {
-        if (_uiFont != null) return _uiFont;
+        if (_displayFont != null) return _displayFont;
 
-        // 1) 优先内置字集（防字体丢失、体积小、简中零缺字）
-        var bundled = FindBundledFont();
+        // 1) 优先内置 Heavy 字集
+        var bundled = FindBundledFont(BundledHeavyFontGuid);
         if (bundled != null && LooksUsable(bundled))
         {
-            _uiFont = bundled;
-            _uiFontIsHeavy = true;
+            _displayFont = bundled;
             return bundled;
         }
 
-        // 2) 兜底：工程内字体 → 系统 Matisse → 系统雅黑
-        var f = FindProjectFont("MatissePro-EB-SC");
-        if (f == null) f = FindProjectFont("伊娃");
-        if (f == null) f = FindProjectFont("Matisse");
-
-        if (f != null && LooksUsable(f))
-        {
-            _uiFont = f;
-            _uiFontIsHeavy = true;
-            return f;
-        }
+        // 2) 兜底：工程内思源宋体 Heavy → 系统思源 / 黑体
+        var f = FindProjectFont("SourceHanSerifSC-Heavy");
+        if (f == null) f = FindProjectFont("Source Han Serif SC Heavy");
+        if (f == null) f = FindProjectFont("SourceHanSerif");
+        if (f != null && LooksUsable(f)) { _displayFont = f; return f; }
 
         try
         {
             var os = Font.CreateDynamicFontFromOSFont(
-                new[] { "FOT-Matisse Pro EB SC", "FOT-Matisse Pro EB", "Matisse Pro EB" }, 120);
-            // 没装的时候 Unity 会悄悄塞一个替代字体，名字里没有 Matisse 就不认
-            if (os != null && os.name.IndexOf("Matisse", StringComparison.OrdinalIgnoreCase) >= 0 && LooksUsable(os))
-            {
-                _uiFont = os;
-                _uiFontIsHeavy = true;
-                return os;
-            }
+                new[] { "Source Han Serif SC Heavy", "Source Han Serif SC", "SimHei", "Microsoft YaHei" }, 120);
+            if (os != null && LooksUsable(os)) { _displayFont = os; return os; }
         }
         catch { }
 
+        _displayFont = ResolveFallbackFont();
+        return _displayFont;
+    }
+
+    // ══ 正文：思源宋体 Regular ══════
+    private static Font ResolveBodyFont()
+    {
+        if (_bodyFont != null) return _bodyFont;
+
+        // 1) 优先内置 Regular 字集
+        var bundled = FindBundledFont(BundledRegularFontGuid);
+        if (bundled != null && LooksUsable(bundled))
+        {
+            _bodyFont = bundled;
+            return bundled;
+        }
+
+        // 2) 兜底：工程内思源宋体 Regular → 系统思源 / 雅黑
+        var f = FindProjectFont("SourceHanSerifSC-Regular");
+        if (f == null) f = FindProjectFont("Source Han Serif SC Regular");
+        if (f == null) f = FindProjectFont("SourceHanSerif");
+        if (f != null && LooksUsable(f)) { _bodyFont = f; return f; }
+
+        try
+        {
+            var os = Font.CreateDynamicFontFromOSFont(
+                new[] { "Source Han Serif SC Regular", "Source Han Serif SC", "Microsoft YaHei", "SimHei" }, 120);
+            if (os != null && LooksUsable(os)) { _bodyFont = os; return os; }
+        }
+        catch { }
+
+        _bodyFont = ResolveFallbackFont();
+        return _bodyFont;
+    }
+
+    // 最终兜底：系统雅黑 / 黑体（思源宋体找不到时才用）
+    private static Font ResolveFallbackFont()
+    {
         try
         {
             var fb = Font.CreateDynamicFontFromOSFont(
                 new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC" }, 120);
-            _uiFont = LooksUsable(fb) ? fb : null;
+            return LooksUsable(fb) ? fb : null;
         }
-        catch { _uiFont = null; }
-
-        _uiFontIsHeavy = false;
-        return _uiFont;
+        catch { return null; }
     }
 
-    // 三个入口现在都指向同一张字体，保留方法名是为了不动调用点
+    // 横幅与标题 / 按钮共用 Heavy 字重
     private static Font ResolveBannerFont()
     {
-        var f = ResolveUiFont();
+        var f = ResolveDisplayFont();
         _bannerFont = f;
-        _bannerFontIsHeavy = _uiFontIsHeavy;
+        _bannerFontIsHeavy = true;   // 思源 Heavy 本身特粗，不再叠 Bold
         return f;
     }
-
-    private static Font ResolveDisplayFont() { return ResolveUiFont(); }
-
-    private static Font ResolveBodyFont() { return ResolveUiFont(); }
 
     private static string ChoiceWord(ExprConflictChoice c)
     {
@@ -952,8 +971,8 @@ public class ExprConflictConfirmWindow : EditorWindow
 
     private void EnsureStyles()
     {
-        // 正文与标题目前共用 ResolveUiFont()（优先工程内 FOT-MatissePro-EB-SC；
-// 导入方式不是 Dynamic 或字形不可查时回退系统雅黑），不再区分 Regular / Heavy 两套字体
+        // 正文用思源宋体 Regular，标题 / 面板标题 / 按钮用思源宋体 Heavy；
+        // 内置字集按 GUID 优先加载，找不到时回退工程内 / 系统字体
         var font = ResolveBodyFont();
         var display = ResolveDisplayFont();
 

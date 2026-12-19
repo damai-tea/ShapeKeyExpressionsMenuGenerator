@@ -20,7 +20,7 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
 - **动态位宽**：新增 Int 参数按组内最大值计算 `bitWidth = ceil(log2(max+1))`（最小 2 位、最大 8 位），并按 256 位预算检查
 - **不制造假同步**：FX 来源里没识别到任何开关层时锁定生成按钮，不写任何资产、不改 Descriptor
 - **主菜单标注**：同步完成后用「★ 主菜单（挂载目标）★」标出主菜单，并在 Project 窗口自动选中高亮
-- **内置字集**：确认窗字体已融合子集化进包（约 400 KB），不依赖本机字体
+- **内置字集**：确认窗字体为思源宋体两套子集化字重（标题 / 横幅 / 按钮用 Heavy、正文用 Regular，两套合计约 455 KB），不依赖本机字体
 
 ## 环境要求
 
@@ -33,7 +33,7 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
 任选其一：
 
 1. 到 [Releases](../../releases) 下载 `ShapeKeyExpressionsMenuGenerator.unitypackage`，双击后在 Unity 导入窗口点 **Import**；
-2. 或把 `Source/Editor/` 里的三个 `.cs` 文件和内置字集 `FOT-MatissePro-EB-SC.ttf` 复制到工程中任意名为 `Editor` 的文件夹下（字体需与脚本同目录）。
+2. 或把 `Source/Editor/` 里的三个 `.cs` 文件和两套内置字集 `SourceHanSerifSC-Heavy-SC.ttf`、`SourceHanSerifSC-Regular-SC.ttf` 复制到工程中任意名为 `Editor` 的文件夹下（字体需与脚本同目录）。
 
 导入后菜单入口：`Tools > VRChat 表达式菜单与参数生成器`。
 
@@ -76,7 +76,8 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
   - `ShapeKeyExpressionsTool.cs`：引擎 + 公开 API（可被整合器插件直接调用）
   - `ShapeKeyExpressionsMenuWindow.cs`：独立编辑器窗口
   - `ShapeKeyExpressionsConflictWindow.cs`：输出文件夹已有同类资产时的高危确认窗
-  - `FOT-MatissePro-EB-SC.ttf`：内置字集（FOT-Matisse 特粗为主、思源宋体 Heavy 补简体缺字，子集化约 400 KB）
+  - `SourceHanSerifSC-Heavy-SC.ttf`：内置字集（思源宋体 Heavy，标题 / 横幅 / 按钮用，子集化约 224 KB）
+  - `SourceHanSerifSC-Regular-SC.ttf`：内置字集（思源宋体 Regular，正文用，子集化约 221 KB）
 - `docs/`：使用说明书（docx）与使用说明（md）
 - `CHANGELOG.md`：更新日志
 

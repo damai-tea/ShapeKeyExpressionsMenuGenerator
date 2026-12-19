@@ -17,7 +17,7 @@
 - 融合：按指纹只重建本工具生成的旧控件，用户自定义控件与手工添加项保留；清理不再被引用的自有续页
 - 同步结果「★ 主菜单（挂载目标）★」标注，并在 Project 窗口自动选中
 - 未识别到任何开关层时锁定生成按钮，不写资产、不改 Descriptor
-- 内置字集 `FOT-MatissePro-EB-SC.ttf`（FOT-Matisse 特粗 + 思源宋体 Heavy 补缺字，子集化后约 400 KB）
+- 内置字集为思源宋体两套子集化字重：`SourceHanSerifSC-Heavy-SC.ttf`（标题 / 横幅 / 按钮用，约 224 KB）与 `SourceHanSerifSC-Regular-SC.ttf`（正文用，约 221 KB），合计约 455 KB
 - 公开 API：`VrcExpressionMenuGenerator.ShapeKeyExpressionsTool` 等（供整合器插件直接调用）
 
 ### 验证
