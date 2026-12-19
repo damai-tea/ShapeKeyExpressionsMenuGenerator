@@ -20,7 +20,7 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
 - **动态位宽**：新增 Int 参数按组内最大值计算 `bitWidth = ceil(log2(max+1))`（最小 2 位、最大 8 位），并按 256 位预算检查
 - **不制造假同步**：FX 来源里没识别到任何开关层时锁定生成按钮，不写任何资产、不改 Descriptor
 - **主菜单标注**：同步完成后用「★ 主菜单（挂载目标）★」标出主菜单，并在 Project 窗口自动选中高亮
-- **内置字集**：确认窗字体为思源宋体两套子集化字重（标题 / 横幅 / 按钮用 Heavy、正文用 Regular，两套合计约 455 KB），不依赖本机字体
+- **内置字集**：确认窗字体为思源宋体两套子集化字重（标题 / 横幅 / 按钮用 Heavy、正文用 Regular，约 225 KB + 约 222 KB = 约 447 KB），不依赖本机字体
 
 ## 环境要求
 
@@ -76,10 +76,11 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
   - `ShapeKeyExpressionsTool.cs`：引擎 + 公开 API（可被整合器插件直接调用）
   - `ShapeKeyExpressionsMenuWindow.cs`：独立编辑器窗口
   - `ShapeKeyExpressionsConflictWindow.cs`：输出文件夹已有同类资产时的高危确认窗
-  - `SourceHanSerifSC-Heavy-SC.ttf`：内置字集（思源宋体 Heavy，标题 / 横幅 / 按钮用，子集化约 224 KB）
-  - `SourceHanSerifSC-Regular-SC.ttf`：内置字集（思源宋体 Regular，正文用，子集化约 221 KB）
+  - `SourceHanSerifSC-Heavy-SC.ttf`：内置字集（思源宋体 Heavy，标题 / 横幅 / 按钮用，子集化约 225 KB）
+  - `SourceHanSerifSC-Regular-SC.ttf`：内置字集（思源宋体 Regular，正文用，子集化约 222 KB）
 - `docs/`：使用说明书（docx）与使用说明（md）
 - `CHANGELOG.md`：更新日志
+- `THIRD_PARTY_NOTICES.md`：第三方许可声明（思源宋体子集，SIL OFL 1.1）
 
 ## 反馈
 
@@ -90,6 +91,8 @@ Issue 或 B 站私信均可。作者平时上学不常在线，反馈集中在�
 本项目基于 **GPL-3.0-or-later** 许可证开源，详见 [LICENSE](LICENSE)。
 你可以自由使用、修改与再分发；衍生作品须以相同许可证开源并保留署名。
 软件按「原样」提供，不附带任何担保。
+
+随包分发的内置字体为思源宋体（Source Han Serif SC）的子集，采用 **SIL OFL 1.1** 许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 作者
 
