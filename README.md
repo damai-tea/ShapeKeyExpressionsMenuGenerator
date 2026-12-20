@@ -4,6 +4,8 @@ Unity 编辑器插件：读取 Avatar 的 FX 来源，自动识别「Int 参数 
 
 独立插件：**不依赖、不修改「形态键开关动画生成器」，不碰动画与 Controller**。当前版本 **v1.0.0**。
 
+▶ 演示视频（B 站）：https://www.bilibili.com/video/BV11rUjzFEbC/
+
 ## 功能特性
 
 - **自动识别开关层**：只认标准形态键开关层 —— 同一 Layer 里同时有 `Off` / `On` 两个状态，`Off → On` 的转换条件是 `Int 参数 Equals(数值 ≥ 1)`，`On → Off` 是 `NotEqual(同一数值)`。GoGoLoco 等其它 FX 层不会误伤
